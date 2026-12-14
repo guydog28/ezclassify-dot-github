@@ -20,24 +20,15 @@ the organization's starting point. The issue forms live there.
 
 ## Shared CI lanes
 
-Consumers pin `.github/workflows/ci-policy.yml` and `ci-result.yml` at a reviewed
-full commit SHA. The policy selects one primary toolchain version for ready pull
-requests and main pushes; manual and scheduled qualification use the full
-supported matrix. Pull requests retain required validation while in draft.
+Check the repository's own `ci.yml` for its required checks. In repositories
+with separate `ci` and `full` jobs, a green pull request verifies routine CI.
+For release qualification, dispatch the workflow with `full=true` at the
+candidate revision. Verify that the `full` job succeeded on the exact commit
+and run attempt used for release.
 
-Repositories own their native commands, applicability decisions, dependency
-closures, and artifact identities. Every consumer's stable `ci` job joins all
-other jobs. A separate `qualification` job runs only for full qualification;
-publishers require its successful exact revision and attempt, never routine CI.
-`ci-result.yml` rejects failed, missing, cancelled, or unexpectedly skipped jobs.
-Explicit full-only and inapplicable lanes must be named by the caller.
-
-The shared workflows hold no secrets, write no source, and publish no artifacts.
-They do not install dependencies or repeat quarantine checks. Native admission
-owns each closure once; matching Node/npm setup uses `actions/setup-node-npm`.
-Callers retain workflow/ref concurrency with separate event groups for manual
-qualification. Nightly triggers remain inactive until operator approval; the
-three paused Release Train reconciliation workflows stay disabled separately.
+The reusable workflows `ci-policy.yml` and `ci-result.yml` apply only when a
+repository calls them. The former selects toolchain coverage. The latter
+checks job outcomes against the caller's allowed skips.
 
 `actions/install-node-dependencies` calls the repository's native admission.
 Committed locks run portability and quarantine checks before `npm ci`; generated

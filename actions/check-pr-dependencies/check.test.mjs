@@ -85,25 +85,25 @@ test('an open upstream PR blocks before any registry work', async () => {
 test('merge-only checks all declarations and deduplicates URL and shorthand references', async () => {
   const calls = []
   const options = {
-    consumer: 'ezclassify/release-train',
+    consumer: 'ezclassify/example-consumer',
     event: { number: 57, pull_request: { head: { sha } } },
     async readPull(repo, number) {
       calls.push([repo, number])
       if (repo === options.consumer) {
         return { state: 'open', head: { sha }, body: [
-          'Depends-on: ezclassify/orchestration#16',
+          'Depends-on: ezclassify/example-producer#16',
           'depends-on: https://github.com/ezclassify/.github/pull/42',
-          'Depends-on: https://github.com/EzClassify/Orchestration/pull/16',
+          'Depends-on: https://github.com/EzClassify/Example-Producer/pull/16',
         ].join('\n') }
       }
       return { merged: true, merge_commit_sha: sha, base: { ref: 'main', repo: { full_name: repo } } }
     },
   }
   assert.deepEqual((await requireMergedDependencies(options)).map(({ label }) => label), [
-    'ezclassify/orchestration#16', 'ezclassify/.github#42',
+    'ezclassify/example-producer#16', 'ezclassify/.github#42',
   ])
   assert.deepEqual(calls, [
-    ['ezclassify/release-train', 57], ['ezclassify/orchestration', '16'], ['ezclassify/.github', '42'],
+    ['ezclassify/example-consumer', 57], ['ezclassify/example-producer', '16'], ['ezclassify/.github', '42'],
   ])
 })
 
@@ -121,7 +121,7 @@ test('merge-only refuses a self-reference and a merge to a non-main branch', asy
 })
 
 test('snapshot mode still refuses a different official producer', async () => {
-  const { options, calls } = fixture({ body: 'Depends-on: ezclassify/orchestration#16' })
+  const { options, calls } = fixture({ body: 'Depends-on: ezclassify/example-producer#16' })
   await assert.rejects(resolveSnapshot(options), /Use Depends-on: ezclassify\/web/)
   assert.deepEqual(calls, [[consumer, 32]])
 })

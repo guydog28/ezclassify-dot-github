@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { checkName, identifyPull, main, verifyCurrentDependencies } from './required.mjs'
 
-const consumer = 'ezclassify/release-train'
-const producer = 'ezclassify/orchestration'
+const consumer = 'ezclassify/example-consumer'
+const producer = 'ezclassify/example-producer'
 const sha = 'a'.repeat(40)
 const event = {
   number: 57,
@@ -19,7 +19,7 @@ const identity = { event, consumer, eventName: 'pull_request_target' }
 test('only a trusted event for official main can report a required dependency result', () => {
   assert.deepEqual(identifyPull(identity), { number: 57, sha, privateRepo: true })
   assert.throws(() => identifyPull({ ...identity, eventName: 'pull_request' }), /trusted pull request/)
-  assert.throws(() => identifyPull({ ...identity, consumer: 'someone/release-train' }), /official main/)
+  assert.throws(() => identifyPull({ ...identity, consumer: 'someone/example-consumer' }), /official main/)
 })
 
 test('a dependency edit while the check is evaluating prevents a stale success', async () => {
